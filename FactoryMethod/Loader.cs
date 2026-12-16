@@ -6,7 +6,8 @@ using System.Threading.Tasks;
 
 namespace FactoryMethod
 {
-    internal class Loader
+    public abstract class Loader
     {
+        public abstract string Load(string path);
     }
 }
