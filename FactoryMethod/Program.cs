@@ -6,20 +6,51 @@ using System.Threading.Tasks;
 using static System.Net.Mime.MediaTypeNames;
 
 using FactoryMethod;
+Console.OutputEncoding = Encoding.UTF8;
+Console.InputEncoding = Encoding.UTF8;
 
-string text = "Перший абзац\nДругий абзац\nТретій абзац";
-
-Document[] documents =
+Console.Write("Введіть шлях до файлу для відкриття: ");
+string inputPath = "";
+string readOpen = Console.ReadLine();
+if (readOpen != null)
 {
-    new TextDocument(text),
-    new HtmlFileDocument(text),
-    new BinaryDocument(text)
-};
+    inputPath = readOpen.Trim('"');
+}
 
-string[] files = { "result.txt", "result.html", "result.bin" };
-
-for (int i = 0; i < documents.Length; i++)
+if (string.IsNullOrWhiteSpace(inputPath))
 {
-    documents[i].Save(files[i]);
-    Console.WriteLine($"Збережено: {Path.GetFullPath(files[i])}");
+    Console.WriteLine("Шлях не вказано.");
+    return;
+}
+
+try
+{
+    IFileFactory factory = FactorySelector.GetFactory(inputPath);
+    Loader loader = factory.CreateLoader();
+    string text = loader.Load(inputPath);
+
+    Console.WriteLine();
+    Console.WriteLine("Вміст файлу після відкриття:");
+    Console.WriteLine(text);
+
+    Console.WriteLine();
+    Console.Write("Введіть шлях для збереження (наприклад, out.txt, out.html, out.bin): ");
+    string outputPath = "";
+    string readSave = Console.ReadLine();
+    if (readSave != null)
+    {
+        outputPath = readSave.Trim('"');
+    }
+
+    if (!string.IsNullOrWhiteSpace(outputPath))
+    {
+        IFileFactory saveFactory = FactorySelector.GetFactory(outputPath);
+        Saver saver = saveFactory.CreateSaver();
+        saver.Save(outputPath, text);
+        Console.WriteLine("Файл успішно збережено.");
+    }
+}
+catch (Exception ex)
+{
+    Console.WriteLine("Помилка: " + ex.Message);
 }

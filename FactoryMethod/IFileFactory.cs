@@ -6,7 +6,9 @@ using System.Threading.Tasks;
 
 namespace FactoryMethod
 {
-    internal class IFileFactory
+    public interface IFileFactory
     {
+        Loader CreateLoader();
+        Saver CreateSaver();
     }
 }
