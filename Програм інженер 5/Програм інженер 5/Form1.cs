@@ -14,10 +14,31 @@ namespace Програм_інженер_5
     public partial class Form1 : Form
     {
         private NewsLoader newsLoader = new NewsLoader();
+        private Subject subject = new Subject();
+        private string filePath = "autosave.txt";
 
         public Form1()
         {
             InitializeComponent();
+
+            subject.Attach(new MessageObserver());
+            subject.Attach(new SaveObserver());
+            textBox2.KeyPress += textBox2_KeyPress;
+        }
+
+        private void textBox2_KeyPress(object sender, KeyPressEventArgs e)
+        {
+            if (e.KeyChar == '\r')
+            {
+                string before = textBox2.Text.Substring(0, textBox2.SelectionStart);
+                string[] lines = before.Split('\n');
+                string lastLine = lines[lines.Length - 1].Trim();
+
+                if (lastLine != "")
+                {
+                    subject.Notify(textBox2.Text, filePath);
+                }
+            }
         }
 
         private async void buttonLoadNews_Click(object sender, EventArgs e)
@@ -364,9 +385,7 @@ namespace Програм_інженер_5
             textBox3.Text = result;
         }
     }
-    /// <summary>
-    /// /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-    /// </summary>
+ 
     public class NewsItem
     {
         public string Title = "";
